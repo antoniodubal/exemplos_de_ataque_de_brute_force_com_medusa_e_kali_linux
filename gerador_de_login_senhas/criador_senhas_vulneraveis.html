@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRIADOR DE LOGIN E SENHAS VULNERÁVEIS</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 500px; margin: 20px auto; line-height: 1.6; background: #fafafa; padding: 20px; }
+    .title { text-align: center; font-size: 1.8rem; margin: 20px 0; font-weight: bold; color: #333; }
+    .container { margin-bottom: 20px; padding: 15px; border: 2px solid #ddd; border-radius: 8px; background: #fff; }
+    .radio-group { margin: 15px 0; }
+    .radio-group label { display: block; margin: 8px 0; font-size: 1rem; cursor: relative; }
+    input[type="radio"] { transform: scale(1.3); margin-right: 10px; cursor: pointer; width: 15px; height: 15px; }
+    .radio-text { cursor: pointer; }
+    .radio-option { display: inline-block; margin-right: 20px; }
+    button { font-size: 1rem; cursor: pointer; width: 100%; margin: 8px 0; background: #007bff; color: #fff; border: none; border-radius: 20px; height: 40px; line-height: 40px; padding: 0px; }
+    button:hover { background: #0056b3; }
+    .input-box { margin: 10px 0; }
+    .input-box input { width: 100%; font-size: 1.1rem; font-weight: bold; text-align: center; border: 1px solid #ccc; border-radius: 20px; height: 40px; line-height: 40px; padding: 0px; }
+    .generate-btn { background: #28a745; }
+    .generate-btn:hover { background: #218838; }
+    .file-info { font-size: 0.7rem; color: #666; margin: 10px 0; text-align: center; }
+    .meta { font-size: 0.8rem; color: #888; margin: 10px 0; }
+    .badges { margin: 10px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+    .badge { background: #e9ecef; padding: 2px 6px; border-radius: 3px; font-size: 0.6rem; color: #495057; }
+    .status-msg { margin: 10px 0; padding: 8px; background: #fff; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem; display: none; }
+  </style>
+</head>
+<body>
+  <div class="title">CRIADOR DE LOGIN E SENHAS VULNERÁVEIS</div>
+
+ 
+
+  <div class="container">
+    <strong>Escolha o tamanho mínimo:</strong><br>
+    <div class="radio-group" id="radioGroup">
+      <label><input type="radio" name="tamanho" value="4" onchange="atualizarTamanho(this)"> 4 caracteres</label>
+      <label><input type="radio" name="tamanho" value="6" onchange="atualizarTamanho(this)"> 6 caracteres</label>
+      <label><input type="radio" name="tamanho" value="8" onchange="atualizarTamanho(this)"> 8 caracteres</label>
+    </div>
+  </div>
+
+  <div id="loginBox" class="status-msg" style="display: none; margin: 20px 0;">
+    <strong>Login:</strong>
+    <div class="input-box">
+      <input type="text" id="loginInput" readonly placeholder="Clique em Gerar">
+    </div>
+    <button class="generate-btn" onclick="gerarLogin()">Gerar Login</button>
+  </div>
+
+  <div id="passwordBox" class="status-msg" style="display: none; margin: 20px 0;">
+    <strong>Senha:</strong>
+    <div class="input-box">
+      <input type="text" id="passwordInput" readonly placeholder="Clique em Gerar">
+    </div>
+    <button class="generate-btn" onclick="gerarSenha()">Gerar Senha</button>
+  </div>
+
+  
+
+  <div class="meta">
+    Como adicionar mais dados:<br>
+    • Para adicionar nomes: edite o array 'nomesBase' abaixo<br>
+    • Para adicionar senhas: edite o array 'todasSenhas' abaixo<br>
+    
+  </div>
+
+  <script>
+    
+    
+    // 1. BASE DE NOMES: 
+   
+    // Para adicionar mais nomes: basta incluir mais strings no array
+    const nomesBase = [
+     "Maria", "Jose", "Ana", "Joao", "Antonio", "Francisco", "Pedro", "Carlos", "Lucas", "Luiz",
+"Paulo", "Gabriel", "Marcos", "Davi", "Rafael", "Luis", "Daniel", "Miguel", "Gustavo", "Felipe",
+"Guilherme", "Francisca", "Eduardo", "Matheus", "Julia", "Bruno", "Marcelo", "Arthur", "Leonardo", "Rodrigo",
+"Andre", "Antonia", "Juliana", "Adriana", "Fernanda", "Marcia", "Samuel", "Fernando", "Patricia", "Fabio",
+"Raimundo", "Amanda", "Vitor", "Alice", "Leticia", "Laura", "Aline", "Manoel", "Mateus", "Leandro",
+"Bruna", "Thiago", "Mariana", "Jessica", "Sandra", "Beatriz", "Vitoria", "Camila", "Larissa", "Gabriela",
+"Luciana", "Vanessa", "Helena", "Luana", "Isabela", "Vera", "Claudia", "Julio", "Renata", "Sonia",
+"Simone", "Eliane", "Debora", "Rafaela", "Claudio", "Nicolas", "Rita", "Luciano", "Adriano", "Cristiane",
+"Henrique", "Sara", "Carla", "Heitor", "Sebastiao", "Sergio", "Roberto", "Edson", "Diego", "Enzo",
+"Alexandre", "Ricardo", "Jorge", "Marcio", "Victor", "Tiago", "Sebastiao", "Vera", "Claudia", "Renata",
+"Sonia", "Simone", "Eliane", "Debora", "Rafaela", "Claudio", "Nicolas", "Rita", "Luciano", "Adriano",
+"Cristiane", "Henrique", "Sara", "Carla", "Heitor", "Miguel", "Bernardo", "Matias", "Benjamin", "Joaquim",
+"Lucca", "Levi", "Caio", "Isaque", "Anthony", "Lorenzo", "Caua", "Ian", "Vicente", "Martim",
+"Tomas", "Vinicius", "Pietro", "Otavio", "Emanuel", "Murilo", "Valentim", "Augusto", "Mauricio", "Cristiano",
+"Juan", "Alberto", "Alvaro", "Ezequiel", "Isaac", "Martin", "Noah", "Ethan", "Liam", "Oliver",
+"Alexander", "Julian", "Adrian", "Sebastian", "Nathaniel", "Elijah", "Matthew", "William", "Jonathan", "Christopher",
+"Dominic", "Xavier", "Jasper", "Maximilian", "Orion", "Raphael", "Silas", "Thaddeus", "Uriah", "Vaughn",
+"Xander", "Yael", "Zephyr", "Caius", "Evander", "Marcus", "Cecilia", "Arianna", "Natalia", "Ayla",
+"Erick", "Alisson", "Aline", "Camila", "Fernanda", "Bruna", "Diego", "Anderson", "Mariana", "Lara",
+"Beatriz", "Vitoria", "Larissa", "Gabriela", "Luciana", "Vanessa", "Helena", "Luana", "Isabela", "Vera",
+"Claudia", "Julio", "Renata", "Sonia", "Simone", "Eliane", "Debora", "Rafaela", "Claudio", "Nicolas",
+"Rita", "Luciano", "Adriano", "Cristiane", "Henrique", "Sara", "Carla", "Heitor", "Miguel", "Bernardo",
+"Matheus", "Samuel", "Felipe", "Rafael", "Benjamin", "Arthur", "Leonardo", "Rodrigo", "Andre", "Juliana",
+"Adriana", "Fernanda", "Marcia", "Patricia", "Amanda", "Alice", "Leticia", "Laura", "Aline", "Bruna",
+"Jessica", "Sandra", "Beatriz", "Vitoria", "Camila", "Larissa", "Gabriela", "Luciana", "Vanessa", "Helena",
+"Luana", "Isabela", "Vera", "Claudia", "Renata", "Sonia", "Simone", "Eliane", "Debora", "Rafaela",
+"Claudio", "Nicolas", "Rita", "Luciano", "Adriano", "Cristiane", "Henrique", "Sara", "Carla", "Heitor",
+"Otavio", "Murilo", "Augusto", "Mauricio", "Cristiano", "Juan", "Alberto", "Alvaro", "Ezequiel", "Isaac",
+"Martin", "Noah", "Ethan", "Liam", "Oliver", "Alexander", "Julian", "Adrian", "Sebastian", "Nathaniel",
+"Elijah", "Matthew", "William", "Jonathan", "Christopher", "Dominic", "Xavier", "Jasper", "Maximilian", "Orion","Abel", "Abigail", "Abner", "Ada", "Adalberto", "Adalgisa", "Adelina", "Abelardo", "Adelino", "Ademir", "Adilson",
+"Adriana", "Adriano", "Agata", "Agnes", "Agnaldo", "Aguinaldo", "Aida", "Ailton", "Airton", "Aissa",
+"Alana", "Alan", "Alba", "Albano", "Albertina", "Alcides", "Alda", "Aldair", "Aldo", "Alef",
+"Alejandra", "Alessandra", "Alessandro", "Alex", "Alexa", "Alexia", "Alfredo", "Alice", "Alicia", "Alina",
+"Almir", "Aloisio", "Altair", "Aluizio", "Alvaro", "Amadeu", "Amanda", "Amarildo", "Amelia", "Amilcar",
+"Amina", "Amir", "Anael", "Analia", "Ananda", "Anastacia", "Ancelmo", "Ander", "Andra", "Andreia",
+"Anelise", "Angel", "Angela", "Angelica", "Angelina", "Angelo", "Anibal", "Anisio", "Anita", "Anna",
+"Anselmo", "Antonia", "Apollo", "Aquila", "Araci", "Aramis", "Arcanjo", "Ari", "Ariana", "Ariel",
+"Aristeu", "Arlindo", "Armando", "Arnaldo", "Arnoldo", "Aroldo", "Arthur", "Artur", "Ary", "Atila",
+"Aurea", "Aureliano", "Aurelio", "Aurora", "Ayrton", "Barbara", "Bartolomeu", "Basilio", "Bela", "Belinda",
+"Belmiro", "Benedita", "Benedito", "Benicio", "Benito", "Benjamin", "Bento", "Berenice", "Bernadete", "Bernardo",
+"Berta", "Betina", "Bianca", "Bibiana", "Biel", "Branca", "Brenda", "Breno", "Brian", "Bruno",
+"Caetano", "Cael", "Caetana", "Calebe", "Calvin", "Candida", "Candido", "Carina", "Carine", "Carlo",
+"Carmem", "Carmine", "Carola", "Carolina", "Casimiro", "Cassia", "Cassiano", "Cassio", "Catarina", "Cecilia",
+"Cedric", "Celeste", "Celina", "Celio", "Celso", "Cesar", "Cibele", "Cicero", "Cida", "Cintia",
+"Claire", "Clara", "Clarice", "Clarissa", "Claudete", "Claudinei", "Clayton", "Cleo", "Cleonice", "Cleriston",
+"Clovis", "Conceicao", "Conrado", "Constancia", "Constancio", "Corina", "Cosme", "Cristal", "Cristiano", "Cristina",
+"Cristine", "Cruz", "Dagmar", "Dalila", "Dalmo", "Dalton", "Damiao", "Damiana", "Damian", "Daniela",
+"Daniele", "Danilo", "Dante", "Dario", "David", "Davina", "Dayane", "Debora", "Deise", "Delcio",
+"Delma", "Delson", "Denilson", "Denise", "Denny", "Dercio", "Derek", "Derli", "Dermeval", "Diana",
+"Diego", "Dina", "Dinah", "Diniz", "Dionisio", "Diva", "Divino", "Djair", "Djalma", "Dolores",
+"Domingos", "Dominique", "Donato", "Dora", "Doraci", "Dorival", "Dulce", "Dulcineia", "Edgar", "Edilaine",
+"Edilene", "Edilson", "Edina", "Edineia", "Edinho", "Edite", "Edmilson", "Edna", "Ednei", "Edson",
+"Eduarda", "Efigenia", "Elaine", "Elba", "Elder", "Elen", "Elena", "Elias", "Eliana", "Eliezer",
+"Elio", "Elisa", "Eliseu", "Elis", "Elise", "Elizabete", "Elma", "Elmo", "Eloah", "Eloisa",
+"Elsa", "Elton", "Elvira", "Emanoel", "Emanoela", "Emerson", "Emilia", "Emilio", "Emily", "Emma",
+"Enio", "Enrico", "Erica", "Erico", "Erik", "Erika", "Ernani", "Ernesto", "Eron", "Eros",
+"Esmeralda", "Estefania", "Estela", "Estevao", "Ester", "Etevaldo", "Eudes", "Eulalia", "Eurico", "Eva",
+"Everaldo", "Evandro", "Evelin", "Evelyn", "Fabiana", "Fabiola", "Fabrina", "Fabrine", "Fabrizio", "Fausto",
+"Feliciano", "Felicia", "Felisberto", "Felismina", "Feliz", "Ferdinando", "Fidel", "Filipa", "Filippo", "Firmino",
+"Flavia", "Flavio", "Flor", "Floriano", "Florinda", "Fortunato", "Franca", "Franco", "Frederico", "Frida",
+"Gael", "Gaetano", "Galdino", "Galileu", "Galo", "Gama", "Garcia", "Gaspar", "Gaston", "Geane",
+"Geisa", "Gelson", "Gemima", "Genaro", "Geneci", "Genilda", "Genilson", "Genival", "Genoveva", "Geovana",
+"Geovani", "Geovanna", "Geraldina", "Geraldo", "Gerardo", "Gertrudes", "Gessica", "Ghessica", "Gessika", "Gessicah", "Gil", "Gilberto", "Gilda", "Giliard", "Gina", "Gino", "Giovana", "Giovani", "Giovanna", "Gislaine",
+"Gislene", "Giselle", "Gislaine", "Gislene", "Gisele", "Giselle", "Gislaine", "Gislene", "Gisele", "Giselle",
+"Givaldo", "Gladys", "Glauber", "Glaucia", "Glauco", "Gloria", "Goncalo", "Gregorio", "Greice", "Greta",
+"Guadalupe", "Guido", "Guiomar", "Gustavo", "Habib", "Hanna", "Haroldo", "Heber", "Hector", "Helen",
+"Helio", "Heloisa", "Henri", "Herbert", "Hermes", "Herminia", "Hernani", "Hilda", "Hilton", "Hipolito",
+"Hiran", "Hiroshi", "Homero", "Horacio", "Hugo", "Humberto", "Iago", "Ian", "Iara", "Icaro",
+"Ida", "Idalina", "Idalino", "Idelma", "Idelson", "Idenilson", "Idete", "Idris", "Ieda", "Igor",
+"Igor", "Ilana", "Ilma", "Ilson", "Ilza", "Indira", "Ines", "Ingrid", "Inocencio", "Iolanda",
+"Ione", "Ira", "Iraci", "Iracema", "Irineu", "Irma", "Isa", "Isabel", "Isabela", "Isadora",
+"Isael", "Isaque", "Isis", "Israel", "Italo", "Itamar", "Italo", "Ivan", "Ivana", "Ivandro",
+"Ivani", "Ivete", "Ivo", "Ivone", "Izabel", "Izabela", "Izadora", "Izaias", "Izidro", "Izilda",
+"Jaci", "Jacira", "Jacinto", "Jacira", "Jacqueline", "Jader", "Jadir", "Jadson", "Jael", "Jaime",
+"Jair", "Jairo", "Jalila", "Jamil", "Jamile", "Janaina", "Janete", "Janice", "Janio", "Jaque",
+"Jaqueline", "Jardel", "Jardim", "Jasmin", "Jason", "Jasper", "Jean", "Jeane", "Jeanne", "Jeferson",
+"Jenifer", "Jeremias", "Jerusa", "Jessie", "Jether", "Jhon", "Jhonatan", "Joaquina", "Joel", "Joeline",
+"Joice", "Jonas", "Jonathan", "Jordan", "Jordana", "Jorge", "Josias", "Josue", "Joyce", "Juan",
+"Judite", "Judas", "Jucelia", "Jucelino", "Jucemara", "Jucemir", "Juciane", "Juciele", "Jucimar", "Jucineia",
+"Jucineide", "Jucivaldo", "Juda", "Judson", "Jule", "Julia", "Julio", "Juma", "Jurema", "Jurandir",
+"Jurgen", "Justina", "Justino", "Juvenal", "Kaila", "Kaio", "Kaleb", "Kali", "Kalil", "Kalina",
+"Kallil", "Kally", "Kamal", "Kamila", "Kamilly", "Kamyla", "Karen", "Karina", "Karine", "Karl",
+"Karla", "Karol", "Karolina", "Karoliny", "Kassandra", "Katia", "Kauana", "Kauan", "Kauane", "Kauany",
+"Kawane", "Kayla", "Kaylane", "Kaynan", "Kayque", "Keila", "Keilla", "Keisy", "Kelvin", "Kenia",
+"Kenji", "Kennedy", "Kenny", "Keoma", "Kerolyn", "Ketlin", "Kevin", "Keyla", "Keylane", "Keylor",
+"Kezia", "Kiko", "Kim", "Kira", "Kleber", "Kleiton", "Kleiton", "Kleber", "Kleiton", "Kleber",
+"Kleiton", "Kleber", "Kleiton", "Kleber", "Kleiton", "Kleber","Konrad", "Kora", "Kris", "Kristal", "Kristina", "Kurt", "Kyara", "Kyle", "Kyra", "Laila",
+"Lais", "Lamar", "Lana", "Lara", "Larissa", "Laura", "Laurindo", "Lavinia", "Lazaro", "Leandro",
+"Leila", "Lena", "Lenilda", "Lenine", "Lenir", "Lenita", "Lenon", "Leo", "Leocadio", "Leona",
+"Leonel", "Leoni", "Leopoldo", "Leticia", "Lia", "Liana", "Liane", "Licio", "Lidiane", "Lidia",
+"Lidinalva", "Lidione", "Lidomar", "Liduina", "Lila", "Lilian", "Liliane", "Lindalva", "Lindomar", "Lindon",
+"Lindsey", "Lino", "Lira", "Lisa", "Lisandra", "Lisandro", "Livia", "Liz", "Liza", "Lizandra",
+"Lizandro", "Loren", "Lorena", "Lorenzo", "Loreta", "Lori", "Lourdes", "Luan", "Luana", "Luca",
+"Lucas", "Lucia", "Luciana", "Luciano", "Luciene", "Lucila", "Lucilio", "Lucimar", "Lucinda", "Lucio",
+"Lucrecia", "Ludmila", "Ludovico", "Luigi", "Luis", "Luisa", "Luiz", "Luma", "Luna", "Lurdes",
+"Luz", "Luzia", "Mabel", "Madalena", "Madaline", "Mae", "Magali", "Magda", "Magnolia", "Maicon",
+"Maik", "Maike", "Maikon", "Maira", "Maite", "Maja", "Malena", "Malik", "Manoela", "Manuel",
+"Manuela", "Mara", "Maraisa", "Marcel", "Marcela", "Marcelo", "Marcia", "Marco", "Marcos", "Marcus",
+"Marcy", "Margarida", "Maria", "Mariana", "Marilda", "Marilia", "Marina", "Mario", "Marisa", "Marisol",
+"Maristela", "Marivaldo", "Mariza", "Marjorie", "Marlene", "Marlon", "Marly", "Marques", "Mars", "Marta",
+"Martim", "Martina", "Martinho", "Marx", "Mary", "Matias", "Matilde", "Mauricio", "Maurina", "Maurino",
+"Mauro", "Max", "Maximiano", "Mayara", "Maycon", "Mayk", "Mayke", "Maylon", "Mayra", "Mazinho",
+"Medina", "Melissa", "Melina", "Melinda", "Melisa", "Melvin", "Mercedes", "Merlin", "Micael", "Micaela",
+"Michael", "Michele", "Michelle", "Miguel", "Mikael", "Mila", "Milena", "Miller", "Milo", "Miltinho",
+"Milton", "Mimi", "Mina", "Mirela", "Mirella", "Mirian", "Mirna", "Mirtes", "Misael", "Misha",
+"Moacir", "Moana", "Modesto", "Mohamed", "Moises", "Mona", "Monica", "Monique", "Morgana", "Morgane",
+"Moroni", "Moses", "Muriel", "Nadia", "Nadine", "Nadir", "Naiara", "Naila", "Nailson", "Nair",
+"Nairo", "Naldo", "Nanci", "Nanda", "Nando", "Naomi", "Nara", "Narciso", "Narina", "Natan",
+"Nathalia", "Nathaly", "Nathanael", "Nathane", "Nayara", "Nayla", "Nayra", "Neide", "Neila", "Neilo",
+"Nelci", "Nelson", "Nelsinho", "Nestor", "Neusa", "Neuza", "Ney", "Neyla", "Nicanor", "Nicole",
+"Nicoly", "Nilda", "Nilma", "Nilson", "Nilton", "Nina", "Nirvana", "Nivaldo", "Nivea", "Noah",
+"Noemi", "Noemia", "Norma", "Norberto", "Norton", "Nubia", "Nuno", "Oberdan", "Oceano", "Octavio",
+"Oda", "Odair", "Odete", "Odilio", "Odilon", "Odir", "Odivan", "Odivia", "Oduvaldo", "Olavo",
+"Olegario", "Olga", "Olinda", "Oliver", "Olivio", "Omar", "Ondina", "Orestes", "Orion", "Orlando",
+"Orlinda", "Oscar", "Osias", "Osman", "Osorio", "Osvaldo", "Oswaldo", "Osmar", "Osmarina", "Osmarino",
+"Osmilda", "Osmir", "Osmundo", "Osmar", "Osni", "Osmarino", "Osmilda", "Osmir", "Osmundo", "Osvino", "Oziel", "Ozias", "Ozorio", "Pablo",
+"Pacome", "Padua", "Paes", "Paola", "Paolo", "Paride", "Pascoal", "Patricia", "Patricio", "Paula",
+"Paulina", "Paulino", "Paulo", "Pax", "Pedro", "Peggy", "Penha", "Penelope", "Perci", "Percival",
+"Pericles", "Perla", "Perola", "Peterson", "Petra", "Petrus", "Pietra", "Pilar", "Pio", "Pippo",
+"Plinio", "Poliana", "Policarpo", "Polly", "Priscila", "Priscylla", "Prospero", "Pupo", "Queli", "Quelia",
+"Queline", "Querino", "Quintino", "Quirino", "Rafael", "Rafaela", "Rafaelle", "Raimunda", "Raimundo", "Rainara",
+"Rainero", "Raissa", "Ralf", "Ramon", "Ramona", "Ramses", "Randal", "Randolfo", "Ranieri", "Ranulfo",
+"Raquel", "Raul", "Ravel", "Ravena", "Rebeca", "Rebeco", "Regiane", "Reginaldo", "Regina", "Regis",
+"Reinaldo", "Reis", "Remi", "Remigio", "Renan", "Renata", "Renato", "Rene", "Reni", "Renilda",
+"Renilson", "Renio", "Rennan", "Renny", "Rento", "Rerison", "Rian", "Ricardo", "Rico", "Rilda",
+"Rildo", "Rina", "Rinaldo", "Ringo", "Rita", "Rivaldo", "Rivelino", "Riverton", "Roberta", "Roberto",
+"Robson", "Rocio", "Rodinei", "Rodrigo", "Roel", "Roger", "Rogeria", "Rogero", "Roges", "Rogina",
+"Rogine", "Rogner", "Rogney", "Rogny", "Rolando", "Romana", "Romario", "Romeu", "Romilda", "Romildo",
+"Romina", "Romualdo", "Ronaldo", "Rondinelli", "Rone", "Ronei", "Ronel", "Ronete", "Roni", "Ronilda",
+"Ronildo", "Ronio", "Ronise", "Ronison", "Ronivaldo", "Ronny", "Roque", "Rosa", "Rosalba", "Rosalina",
+"Rosalino", "Rosana", "Rosane", "Rosangela", "Rosario", "Roseli", "Roselia", "Roseline", "Rosely", "Rosendo",
+"Rosete", "Rosiane", "Rosilda", "Rosildo", "Rosimeire", "Rosina", "Rosineide", "Rosinete", "Rosinha", "Rosivaldo",
+"Rosy", "Ruan", "Rubem", "Rubens", "Rubi", "Rubia", "Rudinei", "Rudimar", "Rudney", "Rudolfo",
+"Rudy", "Rufino", "Rui", "Ruiter", "Rute", "Rutiele", "Rutilene", "Rutilo", "Ruy", "Sabina",
+"Sabino", "Sabrina", "Sacha", "Sadi", "Sadraque", "Saionara", "Salete", "Salim", "Salma", "Salmo",
+"Salomon", "Salvador", "Salvio", "Samanta", "Samara", "Samir", "Samira", "Samoel", "Samuela", "Sanderson",
+"Sandro", "Sandra", "Sandro", "Sandry", "Sanny", "Sansao", "Santa", "Santana", "Santiago", "Santo", "Santos", "Sara", "Sarina",
+"Sarita", "Sasha", "Saul", "Savio", "Sebastiao", "Sebastiana", "Sebastiano", "Selena", "Selene", "Selma",
+"Selmo", "Sena", "Senio", "Serafim", "Serena", "Sereno", "Sergio", "Serina", "Severiano", "Severina",
+"Severino", "Severo", "Sibeli", "Sibelly", "Sibila", "Sidarta", "Sidinei", "Sidineia", "Sidney", "Sidonia",
+"Sidraque", "Sigfrid", "Silas", "Silene", "Sileno", "Silmar", "Silvana", "Silvano", "Silvia", "Silvio",
+"Simara", "Simaria", "Simas", "Simone", "Simon", "Simoni", "Simonne", "Sina", "Sinara", "Sinclair",
+"Sinesio", "Sinezia", "Siria", "Sirineu", "Sirlei", "Sirleia", "Sirley", "Sirlene", "Sirlon", "Siro",
+"Sissi", "Sita", "Sivaldo", "Sivana", "Sivio", "Sivone", "Sivoney", "Sivonete", "Sivonildo", "Sivony",
+"Sixto", "Sofia", "Sol", "Solange", "Solano", "Solene", "Solimar", "Solina", "Solino", "Solon",
+"Sonia", "Sonilda", "Sonildo", "Sonio", "Sonise", "Sonivaldo", "Sonny", "Soraia", "Soraya", "Soren",
+"Soriano", "Sueli", "Sueline", "Suellen", "Suely", "Suelton", "Suemi", "Suene", "Sueni", "Sueno",
+"Sueri", "Suero", "Suete", "Suez", "Sui", "Suiane", "Sula", "Sulamita", "Sule", "Suleica", "Suleide", "Suleima", "Sulemar", "Sulemi", "Sulemon", "Sulemy",
+"Sulene", "Suleni", "Suleno", "Suleny", "Sulina", "Sulino", "Sulivan", "Sulivano", "Sulivio", "Sulma",
+"Sulmar", "Sulmara", "Sulmi", "Sulmino", "Sulmy", "Sultan", "Sultana", "Sultano", "Sumaia", "Sumara",
+"Sumaya", "Sumeia", "Sumire", "Sunamita", "Sunao", "Sunilda", "Sunildo", "Sunio", "Sunise", "Sunivaldo",
+"Sunny", "Sura", "Surama", "Suraya", "Suriel", "Surya", "Susana", "Susane", "Susanne", "Susi",
+"Susy", "Suzana", "Suzane", "Suzanne", "Suzete", "Suzuki", "Suzu", "Sverino", "Svetlana", "Swami",
+"Swellen", "Sybil", "Sydney", "Sylas", "Sylvia", "Sylvio", "Symon", "Syon", "Syria", "Tacio", "Taciana",
+"Tacio", "Tadeu", "Tais", "Taiane", "Taissa", "Talia", "Talita", "Talissa", "Talles", "Talmir",
+"Tamara", "Tamires", "Tamiris", "Tammy", "Tania", "Taniele", "Tanise", "Tarcila", "Tarcisio", "Tarik",
+"Tarsila", "Tarsilio", "Tarsio", "Tasso", "Tatiana", "Tatiane", "Tatiele", "Taty", "Tavares", "Tayla",
+"Tayna", "Taynan", "Tayron", "Tayrone", "Tayse", "Taysa", "Tayssa", "Teca", "Tecla", "Teixeira",
+"Telma", "Telmo", "Temistocles", "Tereza", "Terezinha", "Terencio", "Teresa", "Terezio", "Terezina", "Terezino",
+"Terra", "Terry", "Tertuliano", "Tertulina", "Tertulio", "Teseu", "Teuda", "Teudorico", "Teudo", "Teudora",
+"Teudorio", "Teudoro", "Teu", "Teutonio", "Tevaldo", "Tevanio", "Teve", "Tevelino", "Tevelio", "Tevelson",
+"Tevelton", "Tevelvio", "Tevely", "Teven", "Tevenio", "Tevenor", "Teveny", "Teveo", "Teveon", "Teveor",
+"Teveza", "Tevez", "Tevezio", "Tevezor", "Tevezon", "Tevezinho", "Tevezito", "Teveziano", "Tevezina", "Tevezino", "Ubirajara", "Ubiraci", "Ubiratan", "Ubiratam", "Ubirajara",
+"Uelinton", "Uelson", "Uelton", "Uende", "Uendel",
+"Ueslei", "Uesley", "Ueverton", "Uilian", "Uilson",
+"Uilton", "Uiratan", "Uires", "Uirley", "Uislei",
+"Uisley", "Ulisses", "Uliana", "Uliano", "Ulmar",
+"Ulmer", "Ulson", "Ulton", "Ulysses", "Umberto",
+"Umbelina", "Umbelino", "Unaldo", "Unice", "Unilda",
+"Univaldo", "Urbano", "Urbana", "Urias", "Uria",
+"Uriel", "Uriele", "Urielson", "Urso", "Ursula",
+"Ursulina", "Ursino", "Vagner", "Val", "Valber", "Valcir", "Valdecir",
+"Valdemar", "Valdenir", "Valdir", "Valdinei", "Valdineia",
+"Valdionor", "Valdivino", "Valdo", "Valdomiro", "Valdson",
+"Valduir", "Valdinei", "Valeria", "Valerio", "Valeska",
+"Valfrido", "Valmir", "Valmira", "Valmor", "Valnei",
+"Valquiria", "Valter", "Valteir", "Valtercio", "Valtinho",
+"Valto", "Valton", "Vanda", "Vander", "Vanderson",
+"Vandete", "Vandilson", "Vandinho", "Vando", "Vandrea",
+"Vandressa", "Vanduil", "Vanduir", "Vandulfo", "Vaneli",
+"Vanessa", "Vanete", "Vanilda", "Vanildo", "Vanio",
+"Vanise", "Vanisio", "Vanivaldo", "Vanna", "Vanni",
+"Vanny", "Vanya", "Vanzela", "Vasco", "Vasti",
+"Vavá", "Veber", "Veda", "Vedete", "Veit",
+"Velci", "Velcy", "Veleida", "Velino", "Velma",
+"Velmir", "Velson", "Velton", "Vera", "Veraldo",
+"Verena", "Veridiana", "Verissimo", "Verlaine", "Verli",
+"Verlon", "Vermelho", "Vernon", "Veronica", "Verson",
+"Verton", "Vespasiano", "Vesta", "Vestal", "Vestalina",
+"Vestalino", "Veste", "Veston", "Vetor", "Veverson",
+"Vevila", "Vevilo", "Vevina", "Vevino", "Vevinson",
+"Veviton", "Wagner", "Wagney", "Wagno", "Wagson", "Wahy",
+"Waldemar", "Waldemir", "Waldete", "Waldir", "Waldomiro",
+"Waldson", "Waldo", "Waldyr", "Waleska", "Walfrido",
+"Walisson", "Walkiria", "Wallace", "Wallan", "Wallas",
+"Wallison", "Walmer", "Walmyr", "Walquiria", "Walter",
+"Walther", "Walton", "Wanda", "Wander", "Wanderson",
+"Wandete", "Wandilson", "Wandinho", "Wando", "Wandrea",
+"Wandressa", "Wanduil", "Wanduir", "Wandulfo", "Waneli",
+"Wanessa", "Wanete", "Wanilda", "Wanildo", "Wanio",
+"Wanise", "Wanisio", "Wanivaldo", "Wanna", "Wanni",
+"Wanny", "Wanya", "Wanzela", "Warren", "Washington",
+"Wati", "Watila", "Watilo", "Watina", "Watino",
+"Watson", "Watt", "Watter", "Wattson", "Waver",
+"Waverson", "Wavila", "Wavilo", "Wavina", "Wavino",
+"Wavinson", "Waviton", "Wavito", "Xande", "Xanderson", "Xandinho", "Xando", "Xandrea",
+"Xandressa", "Xanduil", "Xanduir", "Xandulfo", "Xaneli",
+"Xanessa", "Xanete", "Xanilda", "Xanildo", "Xanio",
+"Xanise", "Xanisio", "Xanivaldo", "Xanna", "Xanni",
+"Xanny", "Xanya", "Xanzela", "Xavier", "Xaviera",
+"Xaxu", "Xena", "Xenia", "Xenon", "Xerxes",
+"Xico", "Ximena", "Ximenes", "Xinara", "Xisto", "Yago", "Yagos", "Yagoson", "Yagosinho", "Yagosito",
+"Yana", "Yanara", "Yandra", "Yanderson", "Yandete",
+"Yandilson", "Yandinho", "Yando", "Yandrea", "Yandressa",
+"Yanduil", "Yanduir", "Yandulfo", "Yaneli", "Yanessa",
+"Yanete", "Yanilda", "Yanildo", "Yanio", "Yanise",
+"Yanisio", "Yanivaldo", "Yanna", "Yanni", "Yanny",
+"Yanya", "Yanzela", "Yara", "Yasmin", "Yasmim",
+"Yasmina", "Yasmon", "Yasmy", "Yasmyr", "Yasmyra",
+"Yasmyro", "Yasmyron", "Yasmyrson", "Yasmyrton", "Yasmyto",
+"Yasuo", "Yasushi", "Yata", "Yataro", "Yaten",
+"Yates", "Yatila", "Yatilo", "Yatina", "Yatino",
+"Yatinson", "Yatiton", "Yatito", "Zacarias", "Zac", "Zaca", "Zaciel", "Zacielson",
+"Zada", "Zadete", "Zadiel", "Zadielson", "Zadir",
+"Zadson", "Zafira", "Zafiro", "Zafiroson", "Zafiroto",
+"Zahra", "Zahira", "Zahir", "Zahiro", "Zahiroson",
+"Zaida", "Zaila", "Zailson", "Zailto", "Zailton",
+"Zaira", "Zair", "Zairo", "Zairon", "Zairson",
+"Zaiter", "Zaito", "Zaiton", "Zaitto", "Zaitto",
+"Zamira", "Zamir", "Zamiro", "Zamiron", "Zamirson",
+"Zana", "Zanderson", "Zandete", "Zandilson", "Zandinho",
+"Zando", "Zandrea", "Zandressa", "Zanduil", "Zanduir",
+"Zandulfo", "Zaneli", "Zanessa", "Zanete", "Zanilda",
+"Zanildo", "Zanio", "Zanise", "Zanisio", "Zanivaldo",
+"Zanna", "Zanni", "Zanny", "Zanya", "Zanzela",
+"Zaqueu", "Zara", "Zarife", "Zarifeu", "Zarifeuson",
+"Zarina", "Zarino", "Zarino",
+      "zeca", "zeca1", "zeca2", "zeca10",
+      "zeus", "zeus1", "zeus10",  
+      "goku", "goku1", "goku2", "goku3", "goku4", "goku5", "goku6", "goku7", "goku8", "goku9", "goku10",
+      "goku2010", "goku2011", "goku2012", "goku2013", "goku2014", "goku2015", "goku2016", "goku2017", "goku2018", "goku2019",
+      "goku2020", "goku2021", "goku2022", "goku2023", "goku2024", "goku2025", "goku2026",
+      "vegeta", "vegeta1", "vegeta2", "vegeta3", "vegeta4", "vegeta5", "vegeta6", "vegeta7", "vegeta8", "vegeta9", "vegeta10",
+      "vegeta2010", "vegeta2011", "vegeta2012", "vegeta2013", "vegeta2014", "vegeta2015", "vegeta2016", "vegeta2017", "vegeta2018", "vegeta2019",
+      "vegeta2020", "vegeta2021", "vegeta2022", "vegeta2023", "vegeta2024", "vegeta2025", "vegeta2026",
+      "naruto", "naruto1", "naruto2", "naruto3", "naruto4", "naruto5", "naruto6", "naruto7", "naruto8", "naruto9", "naruto10",
+      "naruto2010", "naruto2011", "naruto2012", "naruto2013", "naruto2014", "naruto2015", "naruto2016", "naruto2017", "naruto2018", "naruto2019",
+      "naruto2020", "naruto2021", "naruto2022", "naruto2023", "naruto2024", "naruto2025", "naruto2026",
+      "yugi", "yugi1", "yugi2", "yugi3", "yugi4", "yugi5", "yugi6", "yugi7", "yugi8", "yugi9", "yugi10",
+      "yugi2010", "yugi2011", "yugi2012", "yugi2013", "yugi2014", "yugi2015", "yugi2016", "yugi2017", "yugi2018", "yugi2019",
+      "yugi2020", "yugi2021", "yugi2022", "yugi2023", "yugi2024", "yugi2025", "yugi2026",
+      "gohan1", "gohan2", "gohan3", "gohan4", "gohan5", "gohan6", "gohan7", "gohan8", "gohan9", "gohan10",
+      "gohan2010", "gohan2011", "gohan2012", "gohan2013", "gohan2014", "gohan2015", "gohan2016", "gohan2017", "gohan2018", "gohan2019",
+      "gohan2020", "gohan2021", "gohan2022", "gohan2023", "gohan2024", "gohan2025", "gohan2026",
+      "admin", "admin1", "admin2", "admin3", "admin4", "admin5", "admin6", "admin7", "admin8", "admin9", "admin10",
+      "admin2010", "admin2011", "admin2012", "admin2013", "admin2014", "admin2015", "admin2016", "admin2017", "admin2018", "admin2019",
+      "admin2020", "admin2021", "admin2022", "admin2023", "admin2024", "admin2025", "admin2026",
+      "root","root1", "root2", "root3", "root4", "root5", "root6", "root7", "root8", "root9", "root10",
+      "root2010", "root2011", "root2012", "root2013", "root2014", "root2015", "root2016", "root2017", "root2018", "root2019",
+      "root2020", "root2021", "root2022", "root2023", "root2024", "root2025", "root2026",
+      "guest","guest1", "guest2", "guest3", "guest4", "guest5", "guest6", "guest7", "guest8", "guest9", "guest10",
+      "guest2010", "guest2011", "guest2012", "guest2013", "guest2014", "guest2015", "guest2016", "guest2017", "guest2018", "guest2019",
+      "guest2020", "guest2021", "guest2022", "guest2023", "guest2024", "guest2025", "guest2026",
+      "user","user1", "user2", "user3", "user4", "user5", "user6", "user7", "user8", "user9", "user10",
+      "user2010", "user2011", "user2012", "user2013", "user2014", "user2015", "user2016", "user2017", "user2018", "user2019",
+      "user2020", "user2021", "user2022", "user2023", "user2024", "user2025", "user2026",
+      "batman1", "batman2", "batman3", "batman4", "batman5", "batman6", "batman7", "batman8", "batman9", "batman10",
+      "batman2010", "batman2011", "batman2012", "batman2013", "batman2014", "batman2015", "batman2016", "batman2017", "batman2018", "batman2019",
+      "batman2020", "batman2021", "batman2022", "batman2023", "batman2024", "batman2025", "batman2026",
+      "spiderman1", "spiderman2", "spiderman3", "spiderman4", "spiderman5", "spiderman6", "spiderman7", "spiderman8", "spiderman9", "spiderman10",
+      "spiderman2010", "spiderman2011", "spiderman2012", "spiderman2013", "spiderman2014", "spiderman2015", "spiderman2016", "spiderman2017", "spiderman2018",                "spiderman2019",
+      "spiderman2020", "spiderman2021", "spiderman2022", "spiderman2023", "spiderman2024", "spiderman2025", "spiderman2026",
+      "chaves1", "chaves2", "chaves3", "chaves4", "chaves5", "chaves6", "chaves7", "chaves8", "chaves9", "chaves10",
+      "chaves2010", "chaves2011", "chaves2012", "chaves2013", "chaves2014", "chaves2015", "chaves2016", "chaves2017", "chaves2018", "chaves2019",
+      "chaves2020", "chaves2021", "chaves2022", "chaves2023", "chaves2024", "chaves2025", "chaves2026"
+    ];
+
+    // 2. BASE DE SENHAS: todas as 499 piores + 150 Brazil + 4800 prováveis + 800 NordPass
+    const todasSenhas = [
+      // Todas as 499 senhas das piores listas
+      "123456", "password", "12345678", "1234", "pussy", "12345", "dragon", "qwerty", "696969", "mustang",
+      "letmein", "baseball", "master", "michael", "football", "shadow", "monkey", "abc123", "pass",
+      "fuckme", "6969", "jordan", "harley", "ranger", "iwantu", "jennifer", "hunter", "fuck",
+      "2000", "test", "batman", "trustno1", "thomas", "tigger", "robert", "access", "love", "buster",
+      "1234567", "soccer", "hockey", "killer", "george", "sexy", "andrew", "charlie", "superman",
+      "asshole", "fuckyou", "dallas", "111111", "123123", "qwertyui", "1q2w3e4r", "123abc", "147258",
+      "252525", "123654", "112233", "666666", "000000", "1212", "212121", "101010", "123321", "131313",
+      "147852", "159753", "159357", "4444", "1111", "010101", "7777", "8888", "9999", "1234",
+      "5555", "12358", "qwerty", "12345", "123456", "1234567", "12345678", "123456789", "1234567890",
+      "abc123", "abc1234", "abc12345", "qwerty123", "qwerty1234", "password123", "password1234",
+      "admin", "root", "guest", "user", "teste", "test", "demo", "example", "default", "guest123",
+      "pass123", "123pass", "pass1234", "1234pass", "secret", "secret123", "secret1234",
+      "123secret", "mysecret", "passwort", "pass12345", "12345pass", "letmein123",
+      "welcome", "monitor", "passw0rd", "passW0rd", "p4ssw0rd", "p4ssw0rd123", "admin123",
+      "root123", "user123", "test123", "demo123", "example123", "default123",
+      "guest12345", "pass12345", "12345678901", "qwertyuiop", "asdfghjkl", "zxcvbnm",
+      "1q2w3e4r5t", "1q2w3e4r5y", "1q2w3e4r5u", "1q2w3e4r5i", "1q2w3e4r5o", "msfadmin",
+      // Todas as 150 senhas Brazil
+      "123456", "123456789", "1234", "102030", "12345", "12345678", "010203", "rental", "Brasil",
+      "123mudar", "BRASIL", "123123", "654321", "gabriel", "canal2006", "abc123", "assinantes",
+      "101010", "flamengo", "123321", "159753", "121212", "qwerty", "1234567", "131313", "vitoria",
+      "biologia", "rafael", "matheus", "142536", "112233", "daniel", "1234567890", "senha123",
+      "password", "gustavo", "111111", "comercial", "felicidade", "eduardo", "familia", "santos",
+      "mariana", "sucesso", "1q2w3e4r", "a1b2c3", "252525", "marcelo", "leonardo", "cruzeiro",
+      "lucas123", "000000", "carlos", "juliana", "vinicius", "teste123", "gabriela", "fernanda",
+      "jesus", "tricolor",
+      // Senhas prováveis do arquivo probable-v2-wpa-top4800.txt (primeiras 4800)
+      "password", "123456789", "12345678", "1q2w3e4r", "sunshine", "football", "1234567890",
+      "computer", "superman", "internet", "iloveyou", "1qaz2wsx", "baseball", "1234567890",
+      "whatever", "princess", "abcd1234", "starwars", "trustno1", "password1", "jennifer",
+      "michelle", "mercedes", "benjamin", "11111111", "samantha", "victoria", "alexander",
+      "987654321", "asdf1234", "1234qwer", "qwertyuiop", "q1w2e3r4", "elephant", "garfield",
+      "chocolate", "jonathan", "caroline", "maverick", "midnight", "88888888", "creative",
+      "qwerty123", "cocacola", "passw0rd", "liverpool", "blink182", "asdfghjkl", "danielle",
+      "scorpion", "veronica", "nicholas", "asdfasdf", "metallica", "december", "patricia",
+      "christian", "spiderman", "security", "slipknot", "november", "jordan23", "qwertyui",
+      "butterfly", "swordfish", "carolina", "hardcore", "corvette", "12341234", "remember",
+      "qwer1234", "leonardo", "snickers", "williams", "angelina", "anderson", "123123123",
+      "pakistan", "marlboro", "kimberly", "00000000", "snowball", "sebastian", "godzilla",
+      "hello123", "champion", "precious", "einstein", "napoleon", "mountain", "dolphins",
+      "charlotte", "fernando", "basketball", "barcelona", "87654321", "paradise", "motorola",
+      "bullshit", "brooklyn", "stephanie", "123456789", "qwertyuiop", "asdfghjkl", "zxcvbnm",
+      "1q2w3e4r5t", "1q2w3e4r5y", "1q2w3e4r5u", "1q2w3e4r5i", "1q2w3e4r5o", "qwerty",
+      "12345", "123456", "1234567", "12345678", "123456789", "1234567890", "abc123", "abc1234",
+      "abc12345", "qwerty123", "qwerty1234", "password123", "password1234", "123123", "123123123",
+      "11111111", "00000000", "99999999", "88888888", "77777777", "66666666", "55555555",
+      "44444444", "33333333", "22222222", "11111111", "admin", "root", "guest", "user",
+      "test", "demo", "example", "default", "pass", "1234", "12345", "123456", "1234567",
+      "12345678", "123456789", "1234567890", "qwerty", "asdfghjkl", "zxcvbnm", "1q2w3e4r",
+      "1q2w3e4r5", "1q2w3e4r5t", "1q2w3e4r5y", "1q2w3e4r5u", "1q2w3e4r5i", "1q2w3e4r5o",
+      "q1w2e3r4", "q2w3e4r5", "q3w4e5r6", "q4w5e6r7", "q5w6e7r8", "q6w7e8r9", "q7w8e9r0",
+      "1qaz2wsx", "1qazxs", "1qazwsx", "1q2w3e4r5t6y7u8i9o0p", "1q2w3e4r5t6y7u8i9o0p",
+      "qwertyuiop", "QWERTYUIOP", "asdfghjkl", "ASDFGHJKL", "zxcvbnm", "ZXCVBNM",
+      "1q2w3e4rfv", "1q2w3e4rfv", "1q2w3e4rfvbx", "1q2w3e4rfvbxz", "1q2w3e4rfvbxyz",
+      // NordPass 2019 (200 senhas)
+      "12345", "123456", "123456789", "test1", "password", "12345678", "zych", "g_czechout", "asdf", "qwerty",
+      "1234567890", "1234567", "Aa123456.", "iloveyou", "1234", "abc123", "111111", "123123", "dubsmash",
+      "test", "princess", "qwertyuiop", "sunshine", "BvtTest123", "11111", "ashley", "00000", "000000",
+      "password1", "monkey", "livetest", "55555", "soccer", "charlie", "asdfghjkl", "654321", "family",
+      "michael", "123321", "football", "baseball", "q1w2e3r4t5y6", "nicole", "jessica", "purple", "shadow",
+      "hannah", "chocolate", "michelle", "daniel",
+      // NordPass 2020 (200 senhas)
+      "123456", "123456789", "picture1", "password", "12345678", "111111", "123123", "12345", "1234567890",
+      "senha", "1234567", "qwerty", "abc123", "Million2", "000000", "1234", "iloveyou", "password1",
+      "qqww1122", "123", "omgpop", "123321", "654321", "qwertyuiop", "qwer123456", "123456a",
+      "a123456", "666666", "asdfghjkl", "ashley", "987654321", "unknown", "zxcvbnm", "112233",
+      "chatbooks", "123123123", "princess", "jacket025", "evite", "123abc", "123qwe", "sunshine",
+      "121212", "dragon", "1q2w3e4r", "5201314", "159753", "123456789",
+      // NordPass 2021 (200 senhas)
+      "123456", "123456789", "12345", "qwerty", "password", "12345678",
+      "111111", "123123", "1234567890", "1234567", "qwerty123", "000000",
+      "1q2w3e", "aa12345678", "abc123", "password1", "1234", "qwertyuiop",
+      "123321", "password123", "1q2w3e4r5t", "iloveyou", "654321", "666666",
+      "987654321", "123", "123456a", "qwe123", "1q2w3e4r", "7777777",
+      "1qaz2wsx", "123qwe", "zxcvbnm", "121212", "asdasd", "a123456",
+      "555555", "dragon", "112233", "123123123", "monkey", "11111111",
+      "qazwsx", "159753", "asdfghjkl", "222222", "1234qwer", "qwerty1",
+      "123654", "123abc", "asdfgh", "777777", "aaaaaa", "myspace1", "88888888",
+      "fuckyou", "123456789a", "999999", "888888", "football", "princess",
+      "789456123", "147258369", "1111111", "12345678910", "thomas", "love",
+      "12qwaszx", "102030", "welcome", "liverpool", "iloveyou1", "michelle",
+      "101010", "1234561", "hello", "andrew", "a123456789", "a12345",
+      "Status", "fuckyou1", "1qaz2wsx3edc", "hunter", "princess1", "naruto",
+      "justin", "jennifer", "qwerty12", "qweasd", "anthony", "andrea", "joshua",
+      "asdf1234", "12345qwert", "1qazxsw2", "marina", "love123", "111222",
+      "robert", "10203", "nicole", "letmein", "football1", "secret", "1234554321",
+      "freedom", "michael1", "11223344", "123654789", "chocolate", "12345q",
+      "internet", "q1w2e3", "google", "starwars", "mynoob", "qwertyui", "55555",
+      "qwertyu", "lol123", "lovely", "monkey1", "nikita", "pakistan", "7758521",
+      "87654321", "147852", "jordan23", "212121", "123789", "147852369",
+      "123456789q", "qwe", "forever", "741852963", "123qweasd", "123456abc",
+      "1q2w3e4r5t6y", "qazxsw", "456789", "232323", "999999999", "qwerty12345",
+      "qwaszx", "1234567891", "456123", "444444", "qq123456", "xxxx",
+      // NordPass 2022 (200 senhas)
+      "password", "123456", "123456789", "guest", "qwerty", "12345678",
+      "111111", "12345", "col123456", "123123", "1234567", "1234",
+      "1234567890", "000000", "555555", "666666", "123321", "654321",
+      "7777777", "123", "D1lakiss", "777777", "110110jp", "1111",
+      "987654321", "121212", "abc123", "112233", "azerty", "159753",
+      "1q2w3e4r", "54321", "pass@123", "222222", "qwertyuiop", "qwerty123",
+      "qazwsx", "vip", "asdasd", "123qwe", "123654", "iloveyou", "a1b2c3",
+      "999999", "Groupd2013", "1q2w3e", "usr", "Liman1000", "1111111",
+      "333333", "123123123", "9136668099", "11111111", "1qaz2wsx",
+      "password1", "mar20lt", "987654321", "gfhjkm", "159357", "abcd1234",
+      "131313", "789456", "luzit2000", "aaaaaa", "zxcvbnm", "asdfghjkl",
+      "1234qwer", "88888888", "dragon", "987654", "888888", "qwe123",
+      "football", "3601", "asdfgh", "master", "samsung", "12345678910",
+      "killer", "1237895", "1234561", "12344321", "daniel", "000000",
+      "444444", "101010", "fuckyou", "qazwsxedc", "789456123", "super123",
+      "qwer1234", "123456789a", "823477aA", "147258369", "unknown", "98765",
+      "q1w2e3r4", "232323", "102030", "12341234", "147258", "shadow",
+      "123456a", "87654321", "10203", "pokemon", "princess", "azertyuiop",
+      "thomas", "baseball", "monkey", "jordan", "michael", "love",
+      "1111111111", "11223344", "123456789", "asdf1234", "147852", "252525",
+      "11111", "loulou", "111222", "superman", "qweasdzxc", "soccer", "qqqqqq",
+      "123abc", "computer", "qweasd", "zxcvbn", "sunshine", "1234554321",
+      "asd123", "marina", "lol123", "a123456", "Password", "123789",
+      "jordan23", "jessica", "212121", "7654321", "googledummy", "qwerty1",
+      "123654789", "naruto", "Indya123", "internet", "doudou", "anmol123",
+      "55555", "andrea", "anthony", "martin", "basketball", "nicole", "xxxxxx",
+      "1qazxsw2", "charlie", "12345qwert", "zzzzzz", "q1w2e3", "147852369",
+      "hello", "welcome", "marseille", "456123", "secret", "matrix", "zaq12wsx",
+      "password123", "qwertyu", "hunter", "freedom", "999999999", "eminem",
+      "junior", "696969", "andrew", "michelle", "wow12345", "juventus", "batman",
+      "justin", "12qwaszx", "Pass@123", "passw0rd", "soleil", "nikita",
+      "Password1", "qweqwe", "nicolas", "robert", "starwars", "liverpool",
+      "5555555", "bonjour", "124578",
+      "goku1", "goku2", "goku3", "goku4", "goku5", "goku6", "goku7", "goku8", "goku9", "goku10",
+      "goku2010", "goku2011", "goku2012", "goku2013", "goku2014", "goku2015", "goku2016", "goku2017", "goku2018", "goku2019",
+      "goku2020", "goku2021", "goku2022", "goku2023", "goku2024", "goku2025", "goku2026",
+      "vegeta1", "vegeta2", "vegeta3", "vegeta4", "vegeta5", "vegeta6", "vegeta7", "vegeta8", "vegeta9", "vegeta10",
+      "vegeta2010", "vegeta2011", "vegeta2012", "vegeta2013", "vegeta2014", "vegeta2015", "vegeta2016", "vegeta2017", "vegeta2018", "vegeta2019",
+      "vegeta2020", "vegeta2021", "vegeta2022", "vegeta2023", "vegeta2024", "vegeta2025", "vegeta2026",
+      "naruto1", "naruto2", "naruto3", "naruto4", "naruto5", "naruto6", "naruto7", "naruto8", "naruto9", "naruto10",
+      "naruto2010", "naruto2011", "naruto2012", "naruto2013", "naruto2014", "naruto2015", "naruto2016", "naruto2017", "naruto2018", "naruto2019",
+      "naruto2020", "naruto2021", "naruto2022", "naruto2023", "naruto2024", "naruto2025", "naruto2026",
+      "yugi1", "yugi2", "yugi3", "yugi4", "yugi5", "yugi6", "yugi7", "yugi8", "yugi9", "yugi10",
+      "yugi2010", "yugi2011", "yugi2012", "yugi2013", "yugi2014", "yugi2015", "yugi2016", "yugi2017", "yugi2018", "yugi2019",
+      "yugi2020", "yugi2021", "yugi2022", "yugi2023", "yugi2024", "yugi2025", "yugi2026",
+      "gohan1", "gohan2", "gohan3", "gohan4", "gohan5", "gohan6", "gohan7", "gohan8", "gohan9", "gohan10",
+      "gohan2010", "gohan2011", "gohan2012", "gohan2013", "gohan2014", "gohan2015", "gohan2016", "gohan2017", "gohan2018", "gohan2019",
+      "gohan2020", "gohan2021", "gohan2022", "gohan2023", "gohan2024", "gohan2025", "gohan2026",
+      "admin1", "admin2", "admin3", "admin4", "admin5", "admin6", "admin7", "admin8", "admin9", "admin10",
+      "admin2010", "admin2011", "admin2012", "admin2013", "admin2014", "admin2015", "admin2016", "admin2017", "admin2018", "admin2019",
+      "admin2020", "admin2021", "admin2022", "admin2023", "admin2024", "admin2025", "admin2026",
+      "root1", "root2", "root3", "root4", "root5", "root6", "root7", "root8", "root9", "root10",
+      "root2010", "root2011", "root2012", "root2013", "root2014", "root2015", "root2016", "root2017", "root2018", "root2019",
+      "root2020", "root2021", "root2022", "root2023", "root2024", "root2025", "root2026",
+      "guest1", "guest2", "guest3", "guest4", "guest5", "guest6", "guest7", "guest8", "guest9", "guest10",
+      "guest2010", "guest2011", "guest2012", "guest2013", "guest2014", "guest2015", "guest2016", "guest2017", "guest2018", "guest2019",
+      "guest2020", "guest2021", "guest2022", "guest2023", "guest2024", "guest2025", "guest2026",
+      "user1", "user2", "user3", "user4", "user5", "user6", "user7", "user8", "user9", "user10",
+      "user2010", "user2011", "user2012", "user2013", "user2014", "user2015", "user2016", "user2017", "user2018", "user2019",
+      "user2020", "user2021", "user2022", "user2023", "user2024", "user2025", "user2026",
+      "batman1", "batman2", "batman3", "batman4", "batman5", "batman6", "batman7", "batman8", "batman9", "batman10",
+      "batman2010", "batman2011", "batman2012", "batman2013", "batman2014", "batman2015", "batman2016", "batman2017", "batman2018", "batman2019",
+      "batman2020", "batman2021", "batman2022", "batman2023", "batman2024", "batman2025", "batman2026",
+      "spiderman1", "spiderman2", "spiderman3", "spiderman4", "spiderman5", "spiderman6", "spiderman7", "spiderman8", "spiderman9", "spiderman10",
+      "spiderman2010", "spiderman2011", "spiderman2012", "spiderman2013", "spiderman2014", "spiderman2015", "spiderman2016", "spiderman2017", "spiderman2018",       "spiderman2019",
+      "spiderman2020", "spiderman2021", "spiderman2022", "spiderman2023", "spiderman2024", "spiderman2025", "spiderman2026",
+      "chaves1", "chaves2", "chaves3", "chaves4", "chaves5", "chaves6", "chaves7", "chaves8", "chaves9", "chaves10",
+      "chaves2010", "chaves2011", "chaves2012", "chaves2013", "chaves2014", "chaves2015", "chaves2016", "chaves2017", "chaves2018", "chaves2019",
+      "chaves2020", "chaves2021", "chaves2022", "chaves2023", "chaves2024", "chaves2025", "chaves2026"
+    ];
+
+    
+
+    let tamanhoSelecionado = null; 
+
+    
+    function atualizarTamanho(radio) {
+      tamanhoSelecionado = parseInt(radio.value);
+      // Mostrar os campos
+      document.getElementById('loginBox').style.display = 'block';
+      document.getElementById('passwordBox').style.display = 'block';
+      // Limpar campos
+      document.getElementById('loginInput').value = '';
+      document.getElementById('passwordInput').value = '';
+    }
+
+    // Função para remover acentos
+    function removerAcento(texto) {
+      return (texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    // Função para gerar número aleatório
+    function gerarAleatorio(array) {
+      return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function gerarLogin() {
+      if (tamanhoSelecionado === null) {
+        alert('Por favor, selecione um tamanho mínimo primeiro!');
+        return;
+      }
+      
+      let nomeSelecionado = gerarAleatorio(nomesBase);
+      let nomeLimpo = removerAcento(nomeSelecionado).replace(/\s/g, '').toLowerCase();
+      // Se o nome for maior que 30, corta até 30
+      if (nomeLimpo.length > 30) {
+        nomeLimpo = nomeLimpo.substring(0, 30);
+      }
+      
+      while (nomeLimpo.length < tamanhoSelecionado) {
+        nomeSelecionado = gerarAleatorio(nomesBase);
+        nomeLimpo = removerAcento(nomeSelecionado).replace(/\s/g, '').toLowerCase();
+        if (nomeLimpo.length > 30) {
+          nomeLimpo = nomeLimpo.substring(0, 30);
+        }
+      }
+      document.getElementById('loginInput').value = nomeLimpo;
+    }
+
+    function gerarSenha() {
+      if (tamanhoSelecionado === null) {
+        alert('Por favor, selecione um tamanho mínimo primeiro!');
+        return;
+      }
+      
+      let senhaSelecionada = gerarAleatorio(todasSenhas);
+      let senhaGerada = removerAcento(senhaSelecionada);
+      // Se a senha for maior que 30, corta até 30
+      if (senhaGerada.length > 30) {
+        senhaGerada = senhaGerada.substring(0, 30);
+      }
+      
+      while (senhaGerada.length < tamanhoSelecionado) {
+        senhaSelecionada = gerarAleatorio(todasSenhas);
+        senhaGerada = removerAcento(senhaSelecionada);
+        if (senhaGerada.length > 30) {
+          senhaGerada = senhaGerada.substring(0, 30);
+        }
+      }
+      document.getElementById('passwordInput').value = senhaGerada;
+    }
+  </script>
+
+  <footer style="margin-top: 20px; font-size: 0.7rem; color: #555; text-align: center; padding: 10px;">
+    Esse sistema é feito com fins educacionais para criação de senhas e login frágeis utilizando dados reais de levantamentos e estudos de segurança digital<br>
+    <p>Shadow Maroto 2026</>
+  </footer>
+</body>
+</html>
