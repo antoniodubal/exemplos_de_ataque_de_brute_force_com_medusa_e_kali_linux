@@ -1,2 +1,2 @@
-# exemplos_de_ataque_de_brute_force_com_medusa_e_kali_linux
+# Exemplos de ataque de brute force com medusa e kali linux
 Entrega do Desafio
