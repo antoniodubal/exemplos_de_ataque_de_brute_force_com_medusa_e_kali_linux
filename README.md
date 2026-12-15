@@ -33,7 +33,29 @@ Agora já com o usuário root, usei os comandos:
 ```bash
 useradd -m -d /home/pedro -s /bin/bash -c "Pedro" goku && passwd goku
 ```
-Esse usuário (Pedro) tem o login diferente do seu nome no sistema, usei o comando useradd que criou o login goku, seguido pelo nome Pedro e a pasta /home/pedro. Para adicionar a senha o comando passwd goku já abre na hora pedindo Enter new UNIX password. É só digitar 1234 (a senha escolhida pelo sistema de senhas fracas), aperte Enter, digite 1234 novamente e aperte Enter , se tudo ocorreu bem ![Usuário Pedro adicionado](prints/captura_de_tela_(17)-criacao_login_goku_1234_sucesso.png)
-Testei logando na VM do metasploitable com o login e senha do usuário criado ![Usuário Pedro login goku logando na VM do metasploitable](prints/captura_de_tela_(20)-logando_metasploitable_goku_1234.png) 
+Esse usuário (Pedro) tem o login diferente do seu nome no sistema, usei o comando useradd que criou o login goku, seguido pelo nome Pedro e a pasta /home/pedro. Para adicionar a senha o comando passwd goku já abre na hora pedindo Enter new UNIX password. É só digitar 1234 (a senha escolhida pelo sistema de senhas fracas), aperte Enter, digite 1234 novamente e aperte Enter , se tudo ocorreu bem 
+![Usuário Pedro adicionado](prints/captura_de_tela_(17)-criacao_login_goku_1234_sucesso.png)
+
+Testei logando na VM do metasploitable com o login e senha do usuário criado 
+
+![Usuário Pedro login goku logando na VM do metasploitable](prints/captura_de_tela_(20)-logando_metasploitable_goku_1234.png) 
 ![Usuário Pedro login goku logando na VM do metasploitable](prints/captura_de_tela_(21)-logando_metasploitable_goku_1234_sucesso.png)
+
+Com o primeiro usuário alvo já criado, voltando ao ambiente do Kali linux, foi preciso criar a lista de nomes e senhas para fazer o ataque de brute force com o medusa, então usando o comando:
+```bash
+echo -e "nomes" > login.txt
+```
+
+para gerar um arquivo .txt para inserir os nomes e o comando : 
+```bash
+echo -e "senhas" > senhas.txt
+```
+para gerar um arquivo .txt para inserir as senhas para o ataque 
+![Criando arquivos txt para login e senhas](prints/captura_de_tela_(22)-criacao_do_login_e_senhas_txt.png)
+
+![Criando arquivos txt para login e senhas](prints/captura_de_tela_(23)-arquivos_txt_criados.png)
+
+Com os dois arquivos gerados, então preenchi os arquivos com dados coletados, em login foi injetado os dados do arquivo logins vazados exemplo.txt, nas senhas foi usado os dados do arquivo 500-worst-passwords.txt (dados escolhidos apenas para testes sabendo que nesses dados injetados, já existem os login e senhas dos usuários criados, mas sendo um bom exemplo a ser mostrado pois possuem bastante dados, tendo como base que quanto mais dados reais colhidos tiverem, mais chances de conseguir o acesso aos alvos)
+![injetando dados em login](prints/captura_de_tela_(24)-injetando_dados_login.png)
+![injetando dados em senhas](prints/captura_de_tela_(25)-injetando_dados_senhas.png)
 
