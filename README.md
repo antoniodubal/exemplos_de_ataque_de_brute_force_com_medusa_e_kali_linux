@@ -11,13 +11,15 @@ Fiz um teste para verificar se o Kali linux consegue realmente a conecção com 
 Em caso de sucesso ao conectar, aparece o aviso que está conectado ao ip, mas esperando o login e password
 ![teste de conecção com sucesso no ip ftp](prints/captura_de_tela_(09)-sucesso_ao_conectar_ip_kali_linux_aguardando_login.png)
 
-Em caso de tentativa e erro no acesso, aparece o aviso que o login falhou ![Erro login e senha no ip ftp](prints/captura_de_tela_(010)-erro_ao_logar_ftp_kali_linux.png)
+Em caso de tentativa e erro no acesso, aparece o aviso que o login falhou 
+![Erro login e senha no ip ftp](prints/captura_de_tela_(010)-erro_ao_logar_ftp_kali_linux.png)
 é para esse caso que serve o ataque de brute force, para tentar conseguir os dados/credenciais para acesso e fazer o login.
 
 Usando os conehcimentos prévios junto com os adquiridos até o momento, a ideia do projeto foi criar 3 usuários (alvos) no metasploitable 2, onde usando o kali linux e suas ferramentas, tentar buscar o acesso no sistema por meio de brute force. Esses 3 usuários alvos tem de diferença entre si o tamanho do número de caracteres em seus respectivos login e senhas. Para tornar isso mais realista, fiz um sistema simples de criação de login e senhas vulneráveis, baseado em senhas e logins vazados de estudos reais de vazamentos (estudo da nordpass com a lista de 200 passwords mais utilizados que foram vazados nos anos de 2019, 2020, 2021 e 2022, além de outras listas adquiridas utilizando a técnica de usar o google para obter informações reais na internet e mais exemplos), esse sistema será disponibilizado aqui [gerador de login e senhas vulneráveis](gerador_de_login_senhas/) para quem quiser utilizar (e também quem quiser melhorar os dados adicionando listas com senhas e logins fracas reais), consiste em um arquivo html com um sistema que possui senhas e logins, a maioria realmente coletados, que são escolhidos aleatóriamente para uso em personas/usuários falsos, para usar como alvo ou exemplos em outros tipos de estudos e abordagens.
 
 As contas criadas com o login e senha conforme o sistema escolheu são 3 usuários alvo, que terão login e senha de no mínimo 4, 6 e 8 caracteres respectivamente. Antes da criação dos usuários, fiz o snapshot da VM do metasploitable para backup antes de modificar o sistema com a criação dos usuários 
-![Fazendo o snapshot para backup do metasploitable](prints/captura_de_tela_(14)-salvando_snapshot_backup.png)  ![Fazendo o snapshot para backup do metasploitable](prints/captura_de_tela_(15)-salvando_snapshot_backup.png)
+![Fazendo o snapshot para backup do metasploitable](prints/captura_de_tela_(14)-salvando_snapshot_backup.png)  
+![Fazendo o snapshot para backup do metasploitable](prints/captura_de_tela_(15)-salvando_snapshot_backup.png)
 
 Após o backup, o primeiro alvo criado no metasploitable 2 foi o usuário Pedro, para isso utilizei o sistema de geração de login e senhas vulneráveis para criar o login e a senha que vão ser utilizadas por Pedro 
 ![Criando login e senha no sistema](prints/captura_de_tela_(11)-obtendo_login_e_senha_fracos_no_sistema_4_caracteres.png) 
@@ -33,7 +35,8 @@ Agora já com o usuário root, usei os comandos:
 ```bash
 useradd -m -d /home/pedro -s /bin/bash -c "Pedro" goku && passwd goku
 ```
-Esse usuário (Pedro) tem o login diferente do seu nome no sistema, usei o comando useradd que criou o login goku, seguido pelo nome Pedro e a pasta /home/pedro. Para adicionar a senha o comando passwd goku já abre na hora pedindo Enter new UNIX password. É só digitar 1234 (a senha escolhida pelo sistema de senhas fracas), aperte Enter, digite 1234 novamente e aperte Enter , se tudo ocorreu bem 
+Esse usuário (Pedro) tem o login diferente do seu nome no sistema, usei o comando useradd que criou o login goku, seguido pelo nome Pedro e a pasta /home/pedro. Para adicionar a senha o comando passwd goku já abre na hora pedindo Enter new UNIX password. É só digitar 1234 (a senha escolhida pelo sistema de senhas fracas), aperte Enter, digite 1234 novamente e aperte Enter, se tudo ocorreu bem 
+
 ![Usuário Pedro adicionado](prints/captura_de_tela_(17)-criacao_login_goku_1234_sucesso.png)
 
 Testei logando na VM do metasploitable com o login e senha do usuário criado 
@@ -58,4 +61,18 @@ para gerar um arquivo .txt para inserir as senhas para o ataque
 Com os dois arquivos gerados, então preenchi os arquivos com dados coletados, em login foi injetado os dados do arquivo logins vazados exemplo.txt, nas senhas foi usado os dados do arquivo 500-worst-passwords.txt (dados escolhidos apenas para testes sabendo que nesses dados injetados, já existem os login e senhas dos usuários criados, mas sendo um bom exemplo a ser mostrado pois possuem bastante dados, tendo como base que quanto mais dados reais colhidos tiverem, mais chances de conseguir o acesso aos alvos)
 ![injetando dados em login](prints/captura_de_tela_(24)-injetando_dados_login.png)
 ![injetando dados em senhas](prints/captura_de_tela_(25)-injetando_dados_senhas.png)
+
+Após criar as duas listas então, começo a usar o medusa com o comando: 
+```bash
+medusa -h 192.168.21.3 -U login.txt -P senhas.txt -M ftp -t 10 -F
+```
+Então iniciei o ataque
+
+![iniciando o ataque brute force com o medusa](prints/captura_de_tela_(26)-medusa_primeiro_ataque.png)
+
+como eu quero os dados de apenas um alvo nesse teste, e os arquivos .txt de login e senhas já são relativamente grandes, contendo muitos dados, utilizei o -F que, quando ele encontra o login e senha, ele para de procurar, sem ficar tentando todo o resto dos dados, o -t para aumentar o número de threads simultâneas e deixar mais rápido vasculhar os dados (lembrando que se aumentar muito, o sistema pode bugar, desde pular dados, deixar acertos pasarem batido ou mesmo fazer o sistema invadido bloquear), -U e -P maiúsculos para usar vários usuários e várias senhas respectivamente.
+
+![ataque brute force com o medusa concluido](prints/captura_de_tela_(26)-medusa_ataque_goku_sucesso.png)
+
+Essas tentativas posteriores ao sucesso mesmo com o -F são por conta do valor escolhido em -t, que basicamente escolho um valor para ser tentativas ao mesmo tempo pelo sistema, ou seja, como escolhi -t 10, vieram 10 respostas ao mesmo tempo e dentro dessas 10, uma deu certo.
 
