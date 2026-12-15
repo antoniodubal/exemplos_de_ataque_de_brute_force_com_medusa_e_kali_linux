@@ -1,6 +1,21 @@
 # Exemplos de ataque de brute force com medusa e kali linux
-Começando pela criação do ambiente da máquina virtual, não houve nenhuma dificuldade para instalação da VirtualBox, e também sem dificuldades para instalação do Kali linux, na máquina com o Metasploitable2-Linux apesar de ser ligeiramente diferente na hora da criação, também não houveram problemas. Após a instalação de ambas as VMs (virtual machines) ![Duas VMs instaladas](prints/captura_de_tela_(01)-as_duas_vms_instaladas.png) Segue o processo de modificação/configuração de rede padrão para rede interna (host-only) clicando em configuração e depois em rede, selecionando a rede ligada como Placa de rede exclusiva de hospedeiro (hosty-only). ![Configurando rede interna](prints/captura_de_tela_(02)-configurando_rede_interna_metasploitable2.png) ![Configurando rede interna](prints/captura_de_tela_(03)-configurando_rede_interna_metasploitable2_(hosty-only).png) Após o mesmo processo de modificação/configuração de rede ser feito com a VM do Kali Linux ![Configurando rede interna](prints/captura_de_tela_(05)-configurando_rede_interna_kali_linux_(hosty-only).png) ![Configurando rede interna](prints/captura_de_tela_(06)-configurando_rede_interna_kali_linux_(hosty-only).png) 
-foi verificado o ip do servidor do da VM Metasploitable2 utilizando o comando ip a no terminal ![verificando o ip](prints/captura_de_tela_(07)-obtendo_ip_metasploitable2.png) 
+Começando pela criação do ambiente da máquina virtual, não houve nenhuma dificuldade para instalação da VirtualBox, e também sem dificuldades para instalação do Kali linux, na máquina com o Metasploitable2-Linux apesar de ser ligeiramente diferente na hora da criação, também não houveram problemas. Após a instalação de ambas as VMs (virtual machines)
+
+![Duas VMs instaladas](prints/captura_de_tela_(01)-as_duas_vms_instaladas.png)
+
+Segue o processo de modificação/configuração de rede padrão para rede interna (host-only) clicando em configuração e depois em rede, selecionando a rede ligada como Placa de rede exclusiva de hospedeiro (hosty-only). 
+![Configurando rede interna](prints/captura_de_tela_(02)-configurando_rede_interna_metasploitable2.png) 
+![Configurando rede interna](prints/captura_de_tela_(03)-configurando_rede_interna_metasploitable2_(hosty-only).png) 
+
+Após o mesmo processo de modificação/configuração de rede ser feito com a VM do Kali Linux 
+
+![Configurando rede interna](prints/captura_de_tela_(05)-configurando_rede_interna_kali_linux_(hosty-only).png) 
+![Configurando rede interna](prints/captura_de_tela_(06)-configurando_rede_interna_kali_linux_(hosty-only).png)
+
+foi verificado o ip do servidor do da VM Metasploitable2 utilizando o comando ip a no terminal 
+
+![verificando o ip](prints/captura_de_tela_(07)-obtendo_ip_metasploitable2.png) 
+
 então usando o **nmap** para fazer a enumeração e ver as portas que estão abertas no alvo usando o comando:  
 ```bash
 nmap --system-dns -sV -p 21,22,80,445,139 192.168.21.3
@@ -32,6 +47,7 @@ para deixar o usuário msfadmin como root e facilitar a criação dos novos usu�
 ![Usuário root](prints/captura_de_tela_(18)-usuario_root.png) 
 
 Agora já com o usuário root, usei os comandos:
+
 ```bash
 useradd -m -d /home/pedro -s /bin/bash -c "Pedro" goku && passwd goku
 ```
@@ -66,7 +82,7 @@ Após criar as duas listas então, começo a usar o medusa com o comando:
 ```bash
 medusa -h 192.168.21.3 -U login.txt -P senhas.txt -M ftp -t 10 -F
 ```
-Então iniciei o ataque
+Então iniciei o ataque (primeiramente com -t 8 mas posteriormente aumentei para -t 10 para aumentar a velocidade)
 
 ![iniciando o ataque brute force com o medusa](prints/captura_de_tela_(26)-medusa_primeiro_ataque.png)
 
@@ -75,4 +91,56 @@ como eu quero os dados de apenas um alvo nesse teste, e os arquivos .txt de logi
 ![ataque brute force com o medusa concluido](prints/captura_de_tela_(26)-medusa_ataque_goku_sucesso.png)
 
 Essas tentativas posteriores ao sucesso mesmo com o -F são por conta do valor escolhido em -t, que basicamente escolho um valor para ser tentativas ao mesmo tempo pelo sistema, ou seja, como escolhi -t 10, vieram 10 respostas ao mesmo tempo e dentro dessas 10, uma deu certo.
+
+Nos outros exemplos vou mostrar como usei -u e -p para buscar por usuário e senha específicos, simulando alguma situação hipotética em que consegui ou já tenho um dos dados, obtido em alguma nota, rascunho, anotações antigas, ouvindo parte de uma conversa, etc. Então na VM no metasploitable, crio os outros usuários usando o login e senha que foram sortedos no sistema de login e senhas vulneráveis
+
+![Pegando o login e senha](prints/captura_de_tela_(12)-obtendo_login_e_senha_fracos_no_sistema_6_caracteres.png) 
+![Pegando o login e senha](prints/captura_de_tela_(13)-obtendo_login_e_senha_fracos_no_sistema_8_caracteres.png)
+
+usando o comando no terminal da VM do metasploitable:
+
+```bash
+adduser
+```
+ 
+adduser garaga e digitando a senha 252525 por duas vezes, e adduser yugi2010 digitando a senha 12345678 duas vezes para confirmar ![Adicionando user garaga](prints/captura_de_tela_(28)-adicionando_user_garaga_252525.png)
+![Adicionando user yugi2010](prints/captura_de_tela_(30)-adicionando_user_yugi2010_123456788.png)
+
+Após confirmar a senha por duas vezes
+![Confirmando adição do user garaga](prints/captura_de_tela_(29)-adicionando_user_garaga_252525_sucesso.png)
+![Confirmando adição do user yugi2010](prints/captura_de_tela_(31)-adicionando_user_yugi2010_123456788_sucesso.png)
+
+E depois da confirmação, verificando se os usuários estão criados usando o comando:
+
+```bash
+ls /home
+```
+![Verificando se criou os usuários](prints/captura_de_tela_(32)-todos_os_usuarios.png)
+
+No exemplo, já possuindo um nome de login de usuário (garaga) uso -u (minúsculo) para indicar o nome específico do alvo e o medusa testar todos os dados de senhas do arquivo .txt junto com o login especificado no -u (no caso garaga) para tentar o acesso. O comando usado foi:
+
+```bash
+medusa -h 192.168.21.3 -u garaga -P senhas.txt -M ftp -t 10 -F
+```
+![Comando de ataque específico ao login garaga](prints/captura_de_tela_(33)-comando_ataque_especifico_ao_garaga.png)
+
+Usando o comando -u garaga, e fazendo o resto normalmente -P senhas.txt -M ftp -t 10 -F para usar os dados de várias senhas para invadir o alvo específico do qual já possuo parte dos dados, no caso o login/nome, o medusa conseguiu encontrar a senha:
+
+![Sucesso de ataque específico ao login garaga](prints/captura_de_tela_(34)-ataque_especifico_ao_garaga_sucesso.png) 
+
+A mesma lógica feita no usuário com no mínimo 8 caracteres, em um cenário onde já tenho noção da senha, uso o comando -p (minúsculo) junto da senha já obtida (12345678) para escolher a senha específica, deixando o resto do comando como antes para vasculhar entre os vários login do arquivo .txt para tentar a invasão. O comando usado foi:
+
+```bash
+medusa -h 192.168.21.3 -U login.txt -p 12345678 -M ftp -t 10 -F
+```
+Então já tendo a senha certa 12345678, usando o comando -p (minúsculo) para deixar a senha já obtida como alvo específico, fazendo o resto do código normalmente, -U (maiúsculo) seguido de login.txt para usar os dados da lista dos nomes de login, -M para indicar onde atacar (no caso o ftp que estava aberto), -t para indicar a quantidade de requisições ao mesmo tempo e -F para parar assim que encontrar um acesso, o medusa conseguiu encontrar o login/nome do user. 
+
+![Sucesso de ataque específico a senha 12345678](prints/captura_de_tela_(34)-ataque_especifico_a_senha_12345678_sucesso.png)
+
+E utilizando os dados obtidos (nesse caso o login), para entrar no ftp
+
+![Teste usando o login obtido e a senha para logar no ftp](prints/captura_de_tela_(36)-login_ao_ftp_sucesso.png)
+
+A conclusão que chego é que muito da culpa das invasões por brute force (e no geral também, mas no caso do projeto me refiro ao brute force) são provocadas pelo uso de senhas e login extremamente básicos e fáceis de serem descobertos (o que mostram as listas dos levantamentos da nordpass que estão em ![](arquivostxt/) ) , além é claro de sistemas vulneráveis, mal gerenciados ou obsoletos. A implementação de boas práticas, seja no cuidado para com a criação de senhas e login fortes, seja com a adoção do uso de ferramentas e sistemas de segurança, como por exemplo a autenticação em duas etapas, e também a fiscalização e manutenção com mais frequência de sistemas, servidores, ambientes que necessitam de login e senha, etc, somado ao uso de tecnologias de maior segurança nesses mesmos ambientes (bloqueio de ip por número excessivo de tentativas de acesso, limite diário de tentativas, cryptografia de dados, controle de número de máquina e outras tecnologias), farão as chances de um ataque de brute force ser realizado com sucesso cair drásticamente.
+
 
