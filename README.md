@@ -21,22 +21,30 @@ então usando o **nmap** para fazer a enumeração e ver as portas que estão ab
 nmap --system-dns -sV -p 21,22,80,445,139 192.168.21.3
 ```
 ![verificando as portas abertas](prints/captura_de_tela_(16)-enumeracao_portas_abertas_para_ataque.png) 
-Fiz um teste para verificar se o Kali linux consegue realmente a conecção com o ftp do servidor que vai ser atacado. No terminal usando comando ftp seguido do ip do alvo, em caso de erro do ip, volta com o aviso que não conseguiu conectar ao ip ![teste de conecção erro de ip no ftp](prints/captura_de_tela_(08)-erro_ao_conectar_ip_kali_linux.png)
+
+Fiz um teste para verificar se o Kali linux consegue realmente a conecção com o ftp do servidor que vai ser atacado. No terminal usando comando ftp seguido do ip do alvo, em caso de erro do ip, volta com o aviso que não conseguiu conectar ao ip 
+
+![teste de conecção erro de ip no ftp](prints/captura_de_tela_(08)-erro_ao_conectar_ip_kali_linux.png)
 
 Em caso de sucesso ao conectar, aparece o aviso que está conectado ao ip, mas esperando o login e password
+
 ![teste de conecção com sucesso no ip ftp](prints/captura_de_tela_(09)-sucesso_ao_conectar_ip_kali_linux_aguardando_login.png)
 
 Em caso de tentativa e erro no acesso, aparece o aviso que o login falhou 
+
 ![Erro login e senha no ip ftp](prints/captura_de_tela_(010)-erro_ao_logar_ftp_kali_linux.png)
+
 é para esse caso que serve o ataque de brute force, para tentar conseguir os dados/credenciais para acesso e fazer o login.
 
 Usando os conehcimentos prévios junto com os adquiridos até o momento, a ideia do projeto foi criar 3 usuários (alvos) no metasploitable 2, onde usando o kali linux e suas ferramentas, tentar buscar o acesso no sistema por meio de brute force. Esses 3 usuários alvos tem de diferença entre si o tamanho do número de caracteres em seus respectivos login e senhas. Para tornar isso mais realista, fiz um sistema simples de criação de login e senhas vulneráveis, baseado em senhas e logins vazados de estudos reais de vazamentos (estudo da nordpass com a lista de 200 passwords mais utilizados que foram vazados nos anos de 2019, 2020, 2021 e 2022, além de outras listas adquiridas utilizando a técnica de usar o google para obter informações reais na internet e mais exemplos), esse sistema será disponibilizado aqui [gerador de login e senhas vulneráveis](gerador_de_login_senhas/) para quem quiser utilizar (e também quem quiser melhorar os dados adicionando listas com senhas e logins fracas reais), consiste em um arquivo html com um sistema que possui senhas e logins, a maioria realmente coletados, que são escolhidos aleatóriamente para uso em personas/usuários falsos, para usar como alvo ou exemplos em outros tipos de estudos e abordagens.
 
 As contas criadas com o login e senha conforme o sistema escolheu são 3 usuários alvo, que terão login e senha de no mínimo 4, 6 e 8 caracteres respectivamente. Antes da criação dos usuários, fiz o snapshot da VM do metasploitable para backup antes de modificar o sistema com a criação dos usuários 
+
 ![Fazendo o snapshot para backup do metasploitable](prints/captura_de_tela_(14)-salvando_snapshot_backup.png)  
 ![Fazendo o snapshot para backup do metasploitable](prints/captura_de_tela_(15)-salvando_snapshot_backup.png)
 
 Após o backup, o primeiro alvo criado no metasploitable 2 foi o usuário Pedro, para isso utilizei o sistema de geração de login e senhas vulneráveis para criar o login e a senha que vão ser utilizadas por Pedro 
+
 ![Criando login e senha no sistema](prints/captura_de_tela_(11)-obtendo_login_e_senha_fracos_no_sistema_4_caracteres.png) 
 
 Com o login e senha reais escolhidos pelo sistema, na VM do metasploitable, após logar com o usuário padrão (msfadmin) usei o comando:
@@ -70,11 +78,13 @@ para gerar um arquivo .txt para inserir os nomes e o comando :
 echo -e "senhas" > senhas.txt
 ```
 para gerar um arquivo .txt para inserir as senhas para o ataque 
+
 ![Criando arquivos txt para login e senhas](prints/captura_de_tela_(22)-criacao_do_login_e_senhas_txt.png)
 
 ![Criando arquivos txt para login e senhas](prints/captura_de_tela_(23)-arquivos_txt_criados.png)
 
 Com os dois arquivos gerados, então preenchi os arquivos com dados coletados, em login foi injetado os dados do arquivo logins vazados exemplo.txt, nas senhas foi usado os dados do arquivo 500-worst-passwords.txt (dados escolhidos apenas para testes sabendo que nesses dados injetados, já existem os login e senhas dos usuários criados, mas sendo um bom exemplo a ser mostrado pois possuem bastante dados, tendo como base que quanto mais dados reais colhidos tiverem, mais chances de conseguir o acesso aos alvos)
+
 ![injetando dados em login](prints/captura_de_tela_(24)-injetando_dados_login.png)
 ![injetando dados em senhas](prints/captura_de_tela_(25)-injetando_dados_senhas.png)
 
@@ -103,10 +113,13 @@ usando o comando no terminal da VM do metasploitable:
 adduser
 ```
  
-adduser garaga e digitando a senha 252525 por duas vezes, e adduser yugi2010 digitando a senha 12345678 duas vezes para confirmar ![Adicionando user garaga](prints/captura_de_tela_(28)-adicionando_user_garaga_252525.png)
+adduser garaga e digitando a senha 252525 por duas vezes, e adduser yugi2010 digitando a senha 12345678 duas vezes para confirmar
+
+![Adicionando user garaga](prints/captura_de_tela_(28)-adicionando_user_garaga_252525.png)
 ![Adicionando user yugi2010](prints/captura_de_tela_(30)-adicionando_user_yugi2010_123456788.png)
 
 Após confirmar a senha por duas vezes
+
 ![Confirmando adição do user garaga](prints/captura_de_tela_(29)-adicionando_user_garaga_252525_sucesso.png)
 ![Confirmando adição do user yugi2010](prints/captura_de_tela_(31)-adicionando_user_yugi2010_123456788_sucesso.png)
 
